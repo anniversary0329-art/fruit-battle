@@ -3,7 +3,8 @@
  * 作品版把房間存在 Claude 作品的共用資料庫；GitHub Pages 只能放網頁、沒有資料庫，
  * 所以改用免費的公開 MQTT 伺服器當中繼站：不用註冊、不用帳號，手機打開網址就能連。
  *
- * - 同時連兩台（EMQX、HiveMQ）：寫資料兩台都送，收到哪一台的都算，其中一台掛了照樣能玩。
+ * - 同時連三台（EMQX、HiveMQ、Eclipse）：寫資料每台都送，收到哪一台的都算，其中一台掛了照樣能玩。
+ *   Eclipse 走 443 埠（和一般網頁一樣），只開放網頁埠的 Wi-Fi 也連得上；大家至少都會連上這一台。
  * - 每份資料（房間、每個人的動作紀錄）是一個主題的「保留訊息」，新的蓋掉舊的；
  *   後進來的人一訂閱，伺服器就把最新那份給他。每份都帶版本號，晚到的舊資料不會蓋掉新的。
  * - 在線名單：每人每 5 秒報一次「我還在」，16 秒沒報算不在（切到別的畫面放寬到 150 秒）。
@@ -21,6 +22,7 @@
   const BROKERS = (Array.isArray(window.FB_BROKERS) && window.FB_BROKERS.length) ? window.FB_BROKERS : [
     { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
     { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
+    { name: 'Eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' },
   ];
   const LIB = window.FB_MQTT_LIB || 'vendor/mqtt.min.js';
   const T = Object.assign({
@@ -478,5 +480,6 @@
     status,
     onStatus(cb) { statusCbs.add(cb); return () => statusCbs.delete(cb); },
     brokers: conns.map(c => c.name),
+    brokerList: BROKERS.map(b => ({ name: b.name, url: b.url })),
   };
 })();

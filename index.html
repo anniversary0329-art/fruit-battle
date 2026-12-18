@@ -316,6 +316,7 @@ body[data-players="3"] .legend,body[data-players="4"] .legend{display:none}
 .srv .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#23864b;box-shadow:0 0 0 2px rgba(35,134,75,.25)}
 .srv.warn .dot{background:#c27700;box-shadow:0 0 0 2px rgba(194,119,0,.25)}
 .srv.bad .dot{background:#c62f36;box-shadow:0 0 0 2px rgba(198,47,54,.25)}
+.srv a{flex:none;margin-left:auto;color:var(--kraft-ink);text-underline-offset:3px}
 .panel .neterr{margin:16px 0 0;max-width:none;padding:10px 12px;border-radius:4px;background:rgba(168,35,42,.16);color:#6e0f15;font-weight:700}
 .netbar{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:30px;padding:4px 14px;border-radius:999px;background:rgba(247,236,216,.07);border:1px solid rgba(247,236,216,.2);font-size:13px;line-height:1.4;color:var(--paper-dim)}
 .netbar .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
@@ -862,7 +863,7 @@ body[data-players="3"] .legend,body[data-players="4"] .legend{display:none}
         <div class="actions"><button class="btn primary" type="button" id="netGo" hidden>開始對戰</button><button class="btn ghost" type="button" id="netCancel">離開房間</button></div>
       </div>
 
-      <p class="srv" id="netSrv" hidden><span class="dot" aria-hidden="true"></span><span id="netSrvText"></span></p>
+      <p class="srv" id="netSrv" hidden><span class="dot" aria-hidden="true"></span><span id="netSrvText"></span><a id="netSrvCheck" href="check.html" target="_blank" rel="noopener" hidden>檢查連線</a></p>
       <p class="neterr" id="netErr" role="alert" hidden></p>
     </div>
   </div>
@@ -2805,11 +2806,12 @@ const Engine = (() => {
     let cls = '', text;
     if (st.libFailed && !st.started) { cls = 'bad'; text = '連線元件下載失敗，請確認網路後重新整理網頁。'; }
     else if (st.up === st.total) text = `已連上連線伺服器（${st.total} 台都正常）`;
-    else if (st.up > 0) text = `已連上連線伺服器（${st.names.join('、')}）；另一台暫時連不上，不影響遊戲`;
+    else if (st.up > 0) text = `已連上 ${st.up} 台連線伺服器（${st.names.join('、')}），其他暫時連不上，不影響遊戲`;
     else if (st.downMs < 8000) { cls = 'warn'; text = '正在連線…'; }
     else { cls = 'bad'; text = '連不上連線伺服器，請確認網路；連上之後會自動更新。'; }
     el.className = 'srv' + (cls ? ' ' + cls : '');
     $('#netSrvText').textContent = text;
+    $('#netSrvCheck').hidden = cls !== 'bad';
   }
   // 連線對戰時讓手機螢幕保持亮著（不支援的瀏覽器就照常）
   let wakeLock = null, wakeWant = false, wakeBusy = false;
